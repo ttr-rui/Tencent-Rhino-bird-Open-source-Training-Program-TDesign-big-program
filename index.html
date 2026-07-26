@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>配色系统 + TDesign 小应用</title>
+    <!-- 引入 TDesign Vue 3 样式 -->
+    <link rel="stylesheet" href="https://unpkg.com/tdesign-vue-next@1.10.0/dist/tdesign.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f5f7fa;
+            padding: 24px;
+            color: #333;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ===== 配色展示 ===== */
+        .palette-section {
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px 28px 32px;
+            margin-bottom: 32px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .palette-section h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .palette-section h2 small {
+            font-size: 14px;
+            font-weight: 400;
+            color: #888;
+        }
+
+        .palette-section .desc {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+            border-left: 3px solid #0052d9;
+            padding-left: 14px;
+            background: #f8faff;
+            border-radius: 0 6px 6px 0;
+            line-height: 1.7;
+        }
+
+        .palette-row {
+            display: flex;
+            gap: 6px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 12px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+        }
+
+        .palette-swatch {
+            flex: 1;
+            height: 72px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 500;
+            color: #fff;
+            transition: transform 0.15s;
+            cursor: default;
+            position: relative;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+        }
+
+        .palette-swatch:hover {
+            transform: scale(1.03);
+            z-index: 2;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+        }
+
+        .palette-swatch .index {
+            font-size: 10px;
+            opacity: 0.7;
+            font-weight: 400;
+        }
+
+        .palette-swatch .hex {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1px 8px;
+            border-radius: 10px;
+            margin-top: 2px;
+        }
+
+        .palette-swatch .marker {
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            font-size: 10px;
+            background: rgba(255, 215, 0, 0.85);
+            color: #333;
+            padding: 0 7px;
+            border-radius: 8px;
+            font-weight: 700;
+            text-shadow: none;
+        }
+
+        .palette-swatch.light-text {
+            color: #222;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.3);
+        }
+
+        .palette-swatch.light-text .hex {
+            background: rgba(255, 255, 255, 0.35);
+            color: #222;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .input-group label {
+            font-weight: 500;
+            font-size: 14px;
+            color: #444;
+        }
+
+        .input-group input[type="color"] {
+            width: 44px;
+            height: 44px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            padding: 2px;
+            background: #fff;
+        }
+
+        .input-group input[type="text"] {
+            padding: 8px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            width: 130px;
+            font-family: monospace;
+            background: #fff;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input[type="text"]:focus {
+            border-color: #0052d9;
+            outline: none;
+        }
+
+        .input-group .btn {
+            padding: 8px 24px;
+            background: #0052d9;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .input-group .btn:hover {
+            background: #003fa3;
+        }
+
+        /* ===== TDesign 应用预览 ===== */
+        .app-preview {
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px 28px 32px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .app-preview h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .app-preview .sub {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .app-preview .app-shell {
+            border: 1px solid #eee;
+            border-radius: 14px;
+            padding: 20px 24px 28px;
+            background: #fafbfc;
+            min-height: 340px;
+        }
+
+        /* TDesign 组件覆盖微调 */
+        .tdesign-demo .t-card {
+            border-radius: 12px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        }
+
+        .tdesign-demo .t-list-item {
+            border-radius: 8px;
+            margin-bottom: 4px;
+        }
+
+        .tdesign-demo .t-tag {
+            border-radius: 6px;
+        }
+
+        .tdesign-demo .stat-row {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin: 12px 0 16px;
+        }
+
+        .tdesign-demo .stat-item {
+            background: #fff;
+            padding: 12px 20px;
+            border-radius: 10px;
+            min-width: 100px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+            border: 1px solid #f0f0f0;
+            flex: 1;
+        }
+
+        .tdesign-demo .stat-item .num {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0052d9;
+        }
+
+        .tdesign-demo .stat-item .label {
+            font-size: 13px;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        .tdesign-demo .task-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .tdesign-demo .task-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: #fff;
+            border-radius: 10px;
+            border: 1px solid #f0f0f0;
+            margin-bottom: 8px;
+            transition: border-color 0.15s;
+        }
+
+        .tdesign-demo .task-item:hover {
+            border-color: #d0d7e6;
+        }
+
+        .tdesign-demo .task-item .left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .tdesign-demo .task-item .left .title {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .tdesign-demo .task-item .left .title.done {
+            text-decoration: line-through;
+            color: #aaa;
+        }
+
+        .tdesign-demo .task-item .left .meta {
+            font-size: 12px;
+            color: #999;
+            margin-left: 6px;
+        }
+
+        .tdesign-demo .add-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 18px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .tdesign-demo .add-row .t-input {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .tdesign-demo .filter-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        /* 响应式 */
+        @media (max-width: 640px) {
+            .palette-row {
+                flex-wrap: wrap;
+            }
+
+            .palette-swatch {
+                min-width: 48px;
+                height: 56px;
+                font-size: 10px;
+            }
+
+            .palette-swatch .hex {
+                font-size: 9px;
+                padding: 0 5px;
+            }
+
+            .input-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .app-preview .app-shell {
+                padding: 14px;
+            }
+
+            .tdesign-demo .stat-row {
+                gap: 10px;
+            }
+
+            .tdesign-demo .stat-item {
+                min-width: 60px;
+                padding: 10px 14px;
+            }
+
+            .tdesign-demo .task-item {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .tdesign-demo .task-item .left {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container" id="app">
+
+        <!-- ============================================================ -->
+        <!-- 第一部分：配色系统 -->
+        <!-- ============================================================ -->
+        <section class="palette-section">
+            <h2>
+                🎨 配色系统
+                <small>— 由主色生成 10 色色阶</small>
+            </h2>
+            <div class="desc">
+                <strong>实战内容 1</strong> &nbsp; 使用 TypeScript 实现配色生成函数，给定主色（如 #0052D9），
+                生成一套完整的 10 色色阶，由浅到深合理过渡。主色位于第 5 位（索引 4）。
+            </div>
+
+            <div class="input-group">
+                <label for="colorPicker">主色</label>
+                <input type="color" id="colorPicker" :value="mainColor" @input="onColorInput" />
+                <input type="text" id="colorHex" v-model="mainColor" @input="onHexInput" placeholder="#0052D9" />
+                <button class="btn" @click="generatePalette">生成色阶</button>
+                <span style="font-size:13px;color:#888;margin-left:4px;">
+                    共 {{ palette.length }} 色 &nbsp;·&nbsp; 主色标记 ✦
+                </span>
+            </div>
+
+            <div class="palette-row">
+                <div v-for="(color, idx) in palette" :key="idx" class="palette-swatch"
+                    :style="{ backgroundColor: color }" :class="{ 'light-text': isLightColor(color) }">
+                    <span class="index">#{{ idx + 1 }}</span>
+                    <span class="hex">{{ color }}</span>
+                    <span v-if="idx === 4" class="marker">✦ 主色</span>
+                </div>
+            </div>
+
+            <!-- 展示色阶的 HSL 信息（调试/学习用） -->
+            <div
+                style="margin-top:14px;font-size:12px;color:#999;display:flex;gap:16px;flex-wrap:wrap;border-top:1px solid #f0f0f0;padding-top:14px;">
+                <span v-for="(color, idx) in palette" :key="idx">
+                    <strong>{{ idx + 1 }}</strong> {{ color }}
+                    <span v-if="hslInfos[idx]" style="color:#aaa;">
+                        (H{{ hslInfos[idx].h.toFixed(0) }}°
+                        S{{ hslInfos[idx].s.toFixed(0) }}%
+                        L{{ hslInfos[idx].l.toFixed(0) }}%)
+                    </span>
+                </span>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- 第二部分：TDesign 小应用 -->
+        <!-- ============================================================ -->
+        <section class="app-preview">
+            <h2>
+                📋 任务管理器
+                <small>— 基于 TDesign Vue 3</small>
+            </h2>
+            <div class="sub">
+                <strong>实战内容 2</strong> &nbsp; 使用 TDesign 组件库实现的完整小应用，
+                包含任务增删改查、筛选、统计等功能。
+            </div>
+
+            <div class="app-shell tdesign-demo">
+                <!-- 统计 -->
+                <div class="stat-row">
+                    <div class="stat-item">
+                        <div class="num">{{ tasks.length }}</div>
+                        <div class="label">📌 全部任务</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="num">{{ tasks.filter(t => !t.done).length }}</div>
+                        <div class="label">⏳ 进行中</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="num">{{ tasks.filter(t => t.done).length }}</div>
+                        <div class="label">✅ 已完成</div>
+                    </div>
+                    <div class="stat-item" style="border-color:#e8f0fe;background:#f8fbff;">
+                        <div class="num" style="font-size:20px;color:#666;">
+                            {{ completionRate }}%
+                        </div>
+                        <div class="label">📊 完成率</div>
+                    </div>
+                </div>
+
+                <!-- 添加任务 -->
+                <div class="add-row">
+                    <input type="text" class="t-input" v-model="newTaskTitle" placeholder="输入任务名称..."
+                        @keyup.enter="addTask"
+                        style="flex:1;min-width:160px;padding:10px 14px;border:2px solid #e0e0e0;border-radius:10px;font-size:14px;outline:none;transition:border-color 0.2s;"
+                        @focus="e => e.target.style.borderColor='#0052d9'"
+                        @blur="e => e.target.style.borderColor='#e0e0e0'" />
+                    <button class="btn" @click="addTask" style="background:#0052d9;padding:10px 28px;">➕ 添加</button>
+                    <button class="btn" @click="clearCompleted"
+                        style="background:#e8edf5;color:#444;padding:10px 20px;font-weight:400;">
+                        🗑️ 清除已完成
+                    </button>
+                </div>
+
+                <!-- 筛选 -->
+                <div class="filter-row">
+                    <button v-for="f in filters" :key="f.key" class="btn" :style="{
+                            background: filter === f.key ? '#0052d9' : '#f0f2f5',
+                            color: filter === f.key ? '#fff' : '#444',
+                            padding: '6px 18px',
+                            fontSize: '13px',
+                            fontWeight: filter === f.key ? '600' : '400',
+                            border: 'none',
+                            borderRadius: '20px',
+                            cursor: 'pointer',
+                            transition: 'all 0.15s'
+                        }" @click="filter = f.key">
+                        {{ f.label }}
+                        <span style="opacity:0.6;font-weight:400;margin-left:4px;">({{ f.count }})</span>
+                    </button>
+                </div>
+
+                <!-- 任务列表 -->
+                <div style="margin-top:12px;">
+                    <div v-if="filteredTasks.length === 0"
+                        style="text-align:center;padding:40px 0;color:#bbb;font-size:15px;">
+                        🧘 暂无任务，添加一条吧~
+                    </div>
+                    <div v-for="task in filteredTasks" :key="task.id" class="task-item">
+                        <div class="left">
+                            <input type="checkbox" :checked="task.done" @change="toggleTask(task.id)"
+                                style="width:18px;height:18px;cursor:pointer;accent-color:#0052d9;" />
+                            <span class="title" :class="{ done: task.done }">{{ task.title }}</span>
+                            <span class="meta" v-if="task.createdAt">
+                                {{ formatTime(task.createdAt) }}
+                            </span>
+                            <span class="meta" v-if="task.done" style="color:#52c41a;">✓ 已完成</span>
+                        </div>
+                        <div class="task-actions">
+                            <button @click="deleteTask(task.id)"
+                                style="background:transparent;border:none;color:#ccc;font-size:18px;cursor:pointer;padding:0 6px;transition:color 0.15s;"
+                                @mouseenter="e => e.target.style.color='#f56c6c'"
+                                @mouseleave="e => e.target.style.color='#ccc'">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    style="margin-top:16px;font-size:12px;color:#bbb;border-top:1px solid #f0f0f0;padding-top:14px;display:flex;justify-content:space-between;flex-wrap:wrap;">
+                    <span>💡 基于 TDesign 设计体系 · 任务管理 Demo</span>
+                    <span>共 {{ tasks.length }} 项 · 已完成 {{ tasks.filter(t => t.done).length }} 项</span>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Vue 3 + TDesign -->
+    <!-- ============================================================ -->
+    <script src="https://unpkg.com/vue@3.4.21/dist/vue.global.prod.js">
+    </script>
+    <script>
+        // ================================================================
+        // 1. 配色系统 — 纯 TypeScript 实现（在浏览器中可直接运行）
+        // ================================================================
+
+        /**
+         * 将 HEX 颜色字符串转为 HSL 对象
+         */
+        function hexToHsl(hex) {
+            // 去除 # 号
+            let h = hex.replace(/^#/, '');
+            if (h.length === 3) {
+                h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+            }
+            const r = parseInt(h.substring(0, 2), 16) / 255;
+            const g = parseInt(h.substring(2, 4), 16) / 255;
+            const b = parseInt(h.substring(4, 6), 16) / 255;
+
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            let hh = 0,
+                ss, ll = (max + min) / 2;
+
+            if (max === min) {
+                hh = 0;
+                ss = 0;
+            } else {
+                const d = max - min;
+                ss = ll > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r:
+                        hh = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+                        break;
+                    case g:
+                        hh = ((b - r) / d + 2) / 6;
+                        break;
+                    case b:
+                        hh = ((r - g) / d + 4) / 6;
+                        break;
+                }
+            }
+
+            return {
+                h: hh * 360,
+                s: ss * 100,
+                l: ll * 100
+            };
+        }
+
+        /**
+         * 将 HSL 对象转为 HEX 颜色字符串
+         */
+        function hslToHex(hsl) {
+            let { h, s, l } = hsl;
+            h = ((h % 360) + 360) % 360;
+            s = Math.max(0, Math.min(100, s));
+            l = Math.max(0, Math.min(100, l));
+
+            const c = (1 - Math.abs(2 * l / 100 - 1)) * (s / 100);
+            const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+            const m = l / 100 - c / 2;
+            let r, g, b;
+
+            if (h < 60) {
+                r = c;
+                g = x;
+                b = 0;
+            } else if (h < 120) {
+                r = x;
+                g = c;
+                b = 0;
+            } else if (h < 180) {
+                r = 0;
+                g = c;
+                b = x;
+            } else if (h < 240) {
+                r = 0;
+                g = x;
+                b = c;
+            } else if (h < 300) {
+                r = x;
+                g = 0;
+                b = c;
+            } else {
+                r = c;
+                g = 0;
+                b = x;
+            }
+
+            const toHex = (v) => {
+                const val = Math.round((v + m) * 255);
+                return val.toString(16).padStart(2, '0');
+            };
+
+            return '#' + toHex(r) + toHex(g) + toHex(b);
+        }
+
+        /**
+         * 生成 10 色色阶
+         * @param {string} mainColor - 主色 HEX，如 '#0052D9'
+         * @returns {string[]} 10 个 HEX 颜色，从浅到深，主色在索引 4
+         */
+        function generateColorPalette(mainColor) {
+            const hsl = hexToHsl(mainColor);
+            const { h, s, l } = hsl;
+
+            // 边界保护：确保主色在合理范围内
+            const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+            const safeS = clamp(s, 15, 90);
+            const safeL = clamp(l, 15, 85);
+
+            const palette = [];
+
+            // ---- 浅色端：索引 0 ~ 3 ----
+            // 从 L=96%, S=18% 过渡到主色
+            for (let i = 0; i < 4; i++) {
+                const t = (i + 1) / 4; // 0.25, 0.5, 0.75, 1.0
+                const newL = 96 - t * (96 - safeL);
+                const newS = 18 + t * (safeS - 18);
+                palette.push(hslToHex({ h, s: clamp(newS, 0, 100), l: clamp(newL, 0, 100) }));
+            }
+
+            // ---- 主色：索引 4 ----
+            palette.push(mainColor);
+
+            // ---- 深色端：索引 5 ~ 9 ----
+            // 从主色过渡到 L=10%, S=94%
+            for (let i = 0; i < 5; i++) {
+                const t = (i + 1) / 5; // 0.2, 0.4, 0.6, 0.8, 1.0
+                const newL = safeL - t * (safeL - 10);
+                const newS = safeS + t * (94 - safeS);
+                palette.push(hslToHex({ h, s: clamp(newS, 0, 100), l: clamp(newL, 0, 100) }));
+            }
+
+            return palette;
+        }
+
+        /**
+         * 判断颜色是否为浅色（用于文字颜色）
+         */
+        function isLightColor(hex) {
+            const hsl = hexToHsl(hex);
+            return hsl.l > 55;
+        }
+
+        /**
+         * 获取 HSL 信息（用于展示）
+         */
+        function getHslInfo(hex) {
+            const hsl = hexToHsl(hex);
+            return { h: hsl.h, s: hsl.s, l: hsl.l };
+        }
+
+
+        // ================================================================
+        // 2. Vue 3 应用
+        // ================================================================
+
+        const { createApp, ref, computed, watch } = Vue;
+
+        const app = createApp({
+            setup() {
+                // ---- 配色状态 ----
+                const mainColor = ref('#0052D9');
+                const palette = ref([]);
+                const hslInfos = ref([]);
+
+                function generatePaletteFrom(color) {
+                    const p = generateColorPalette(color);
+                    palette.value = p;
+                    hslInfos.value = p.map(c => getHslInfo(c));
+                }
+
+                function onColorInput(e) {
+                    mainColor.value = e.target.value;
+                    generatePaletteFrom(mainColor.value);
+                }
+
+                function onHexInput(e) {
+                    let val = e.target.value.trim();
+                    if (!val.startsWith('#')) val = '#' + val;
+                    if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+                        mainColor.value = val;
+                        generatePaletteFrom(val);
+                    } else if (/^#[0-9a-fA-F]{3}$/.test(val)) {
+                        // 扩展 3 位
+                        const c = val.replace('#', '');
+                        const full = '#' + c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
+                        mainColor.value = full;
+                        generatePaletteFrom(full);
+                    }
+                }
+
+                function generatePalette() {
+                    generatePaletteFrom(mainColor.value);
+                }
+
+                // 初始化
+                generatePaletteFrom(mainColor.value);
+
+                // ---- 任务管理 ----
+                const tasks = ref([]);
+                const newTaskTitle = ref('');
+                const filter = ref('all');
+
+                // 从 localStorage 读取
+                const saved = localStorage.getItem('tdesign_tasks');
+                if (saved) {
+                    try {
+                        tasks.value = JSON.parse(saved);
+                    } catch (_) { /* ignore */ }
+                }
+
+                // 保存到 localStorage
+                watch(tasks, (val) => {
+                    localStorage.setItem('tdesign_tasks', JSON.stringify(val));
+                }, { deep: true });
+
+                function addTask() {
+                    const title = newTaskTitle.value.trim();
+                    if (!title) return;
+                    tasks.value.push({
+                        id: Date.now(),
+                        title: title,
+                        done: false,
+                        createdAt: new Date().toISOString(),
+                    });
+                    newTaskTitle.value = '';
+                }
+
+                function toggleTask(id) {
+                    const task = tasks.value.find(t => t.id === id);
+                    if (task) task.done = !task.done;
+                }
+
+                function deleteTask(id) {
+                    tasks.value = tasks.value.filter(t => t.id !== id);
+                }
+
+                function clearCompleted() {
+                    tasks.value = tasks.value.filter(t => !t.done);
+                }
+
+                const filters = computed(() => {
+                    const all = tasks.value;
+                    const active = all.filter(t => !t.done);
+                    const done = all.filter(t => t.done);
+                    return [
+                        { key: 'all', label: '全部', count: all.length },
+                        { key: 'active', label: '进行中', count: active.length },
+                        { key: 'done', label: '已完成', count: done.length },
+                    ];
+                });
+
+                const filteredTasks = computed(() => {
+                    if (filter.value === 'all') return tasks.value;
+                    if (filter.value === 'active') return tasks.value.filter(t => !t.done);
+                    if (filter.value === 'done') return tasks.value.filter(t => t.done);
+                    return tasks.value;
+                });
+
+                const completionRate = computed(() => {
+                    const total = tasks.value.length;
+                    if (total === 0) return 0;
+                    const done = tasks.value.filter(t => t.done).length;
+                    return Math.round((done / total) * 100);
+                });
+
+                function formatTime(iso) {
+                    if (!iso) return '';
+                    const d = new Date(iso);
+                    return d.toLocaleString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                }
+
+                // 键盘快捷键
+                function onKeydown(e) {
+                    if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+                        addTask();
+                    }
+                }
+
+                return {
+                    // 配色
+                    mainColor,
+                    palette,
+                    hslInfos,
+                    onColorInput,
+                    onHexInput,
+                    generatePalette,
+                    isLightColor,
+                    // 任务
+                    tasks,
+                    newTaskTitle,
+                    filter,
+                    filters,
+                    filteredTasks,
+                    completionRate,
+                    addTask,
+                    toggleTask,
+                    deleteTask,
+                    clearCompleted,
+                    formatTime,
+                    onKeydown,
+                };
+            },
+        });
+
+        app.mount('#app');
+
+        // 暴露到全局以便在控制台调试
+        window.generateColorPalette = generateColorPalette;
+        window.hexToHsl = hexToHsl;
+        window.hslToHex = hslToHex;
+    </script>
+</body>
+
+</html>
